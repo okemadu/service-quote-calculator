@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Service Quote Calculator — Sleek Red, White &amp; Grey</title>
+  <style>
+    :root {
+      --bg-canvas: #e5e7eb;
+      --surface-card: #ffffff;
+      --surface-recessed: #f3f4f6;
+      --surface-subtle: #fafafa;
+      --ink-primary: #18181b;
+      --ink-secondary: #52525b;
+      --ink-muted: #71717a;
+      --border-hairline: #e4e4e7;
+      --border-card: #d4d4d8;
+      --border-strong: #a1a1aa;
+      --red-primary: #b91c1c;
+      --red-deep: #991b1b;
+      --red-bright: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+      --shadow-card: 0 14px 32px -12px rgba(24, 24, 27, 0.14), 0 2px 6px rgba(24, 24, 27, 0.06);
+      --shadow-btn: 0 4px 12px -2px rgba(185, 28, 28, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(185, 28, 28, 0.06), transparent 42%),
+        linear-gradient(180deg, #eceef2 0%, var(--bg-canvas) 100%);
+      color: var(--ink-primary);
+      min-height: 100vh;
+      padding: 24px 14px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .main-card {
+      width: 100%;
+      max-width: 500px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .card-header {
+      position: relative;
+      background: linear-gradient(135deg, #ffffff 0%, #f4f4f5 100%);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 20px 22px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--red-primary) 0%, var(--red-bright) 65%, #71717a 100%);
+    }
+
+    .card-header h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .card-header p {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .edition-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--red-primary);
+      background-color: var(--red-soft);
+      border: 1px solid var(--red-border);
+    }
+
+    .edition-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--red-primary);
+    }
+
+    .card-body {
+      padding: 20px 22px 22px;
+    }
+
+    .section-group {
+      margin-bottom: 20px;
+    }
+
+    .section-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+
+    .unit-pill {
+      background-color: var(--surface-recessed);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-card);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* Custom Tier Cards */
+    .tier-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .tier-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background-color: var(--surface-subtle);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 13px 12px;
+      cursor: pointer;
+      transition:
+        transform 0.16s ease,
+        border-color 0.16s ease,
+        background-color 0.16s ease,
+        box-shadow 0.16s ease;
+    }
+
+    .tier-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background-color: var(--surface-card);
+      box-shadow: 0 6px 16px -6px rgba(24, 24, 27, 0.12);
+    }
+
+    .tier-card:focus-visible {
+      outline: 2px solid var(--red-primary);
+      outline-offset: 2px;
+    }
+
+    .tier-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background-color: var(--surface-card);
+      margin-bottom: 10px;
+      transition: all 0.16s ease;
+    }
+
+    .tier-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .tier-price {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .tier-card.active {
+      background: linear-gradient(160deg, var(--red-bright) 0%, var(--red-primary) 100%);
+      border-color: var(--red-deep);
+      color: #ffffff;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .tier-card.active .tier-indicator {
+      border-color: #ffffff;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+    }
+
+    .tier-card.active .tier-price {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Slider Card */
+    .slider-card {
+      background-color: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 14px 15px 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--red-primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    /* Custom Add-On Cards */
+    .addon-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .addon-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--surface-subtle);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease,
+        transform 0.14s ease,
+        box-shadow 0.16s ease;
+    }
+
+    .addon-card:hover {
+      border-color: var(--border-strong);
+      background-color: var(--surface-card);
+    }
+
+    .addon-card.checked {
+      background-color: var(--red-soft);
+      border-color: var(--red-border);
+      box-shadow: 0 4px 12px -6px rgba(185, 28, 28, 0.22);
+    }
+
+    .addon-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .addon-input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .custom-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--surface-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .custom-check::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) scale(0);
+      transition: transform 0.14s ease;
+      margin-top: -1px;
+    }
+
+    .addon-card.checked .custom-check {
+      background-color: var(--red-primary);
+      border-color: var(--red-primary);
+    }
+
+    .addon-card.checked .custom-check::after {
+      transform: rotate(45deg) scale(1);
+    }
+
+    .addon-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .addon-badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background-color: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .addon-card.checked .addon-badge {
+      color: var(--red-primary);
+      background-color: var(--surface-card);
+      border-color: var(--red-border);
+    }
+
+    /* Summary Ledger Card */
+    .summary-card {
+      background: linear-gradient(180deg, #fafafa 0%, #f4f4f5 100%);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      margin-bottom: 9px;
+    }
+
+    .summary-row.savings {
+      color: var(--red-primary);
+      font-weight: 700;
+    }
+
+    .summary-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+      margin: 10px 0 12px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .total-label {
+      font-size: 0.94rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+    }
+
+    .total-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--red-primary);
+    }
+
+    /* Sleek Action Buttons */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition:
+        transform 0.14s ease,
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--red-primary);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red-bright) 0%, var(--red-primary) 100%);
+      color: #ffffff;
+      border: 1px solid var(--red-deep);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--red-primary) 0%, var(--red-deep) 100%);
+      box-shadow: 0 6px 16px -2px rgba(153, 27, 27, 0.36);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-card);
+      color: var(--ink-primary);
+      border: 1.5px solid var(--border-card);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-recessed);
+      border-color: var(--border-strong);
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--red-deep);
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      .tier-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .tier-card {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 14px;
+      }
+
+      .tier-indicator {
+        margin-bottom: 0;
+        order: 2;
+      }
+
+      .tier-price {
+        margin-top: 0;
+      }
+
+      .action-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="main-card">
+    <header class="card-header">
+      <div>
+        <h1>Instant Service Quote</h1>
+        <p>Tailor your tier, scope, and add-ons for a live estimate.</p>
+      </div>
+      <span class="edition-chip">Live Quote</span>
+    </header>
+
+    <div class="card-body">
+      <div class="section-group">
+        <div class="section-label-row">
+          <span class="section-label">Service Tier</span>
+        </div>
+        <div class="tier-cards" id="tierGroup">
+          <button type="button" class="tier-card active" data-rate="40" data-name="Basic">
+            <span class="tier-indicator" aria-hidden="true"></span>
+            <div>
+              <div class="tier-title">Basic</div>
+              <div class="tier-price">$40 / unit</div>
+            </div>
+          </button>
+          <button type="button" class="tier-card" data-rate="65" data-name="Standard">
+            <span class="tier-indicator" aria-hidden="true"></span>
+            <div>
+              <div class="tier-title">Standard</div>
+              <div class="tier-price">$65 / unit</div>
+            </div>
+          </button>
+          <button type="button" class="tier-card" data-rate="95" data-name="Premium">
+            <span class="tier-indicator" aria-hidden="true"></span>
+            <div>
+              <div class="tier-title">Premium</div>
+              <div class="tier-price">$95 / unit</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label-row">
+          <label class="section-label" for="unitsRange">Estimated Units</label>
+          <span class="unit-pill" id="unitsDisplay">3 units</span>
+        </div>
+        <div class="slider-card">
+          <input type="range" id="unitsRange" min="1" max="20" step="1" value="3" />
+          <div class="slider-scale">
+            <span>1</span>
+            <span>5 (10% off)</span>
+            <span>10</span>
+            <span>15</span>
+            <span>20</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-group">
+        <div class="section-label-row">
+          <span class="section-label">Optional Add-Ons</span>
+        </div>
+        <div class="addon-stack">
+          <label class="addon-card" for="addonPriority">
+            <span class="addon-left">
+              <input type="checkbox" class="addon-input addon-check" id="addonPriority" data-cost="25" data-label="Priority Turnaround" />
+              <span class="custom-check" aria-hidden="true"></span>
+              <span class="addon-title">Priority Turnaround</span>
+            </span>
+            <span class="addon-badge">+$25</span>
+          </label>
+          <label class="addon-card" for="addonGuide">
+            <span class="addon-left">
+              <input type="checkbox" class="addon-input addon-check" id="addonGuide" data-cost="30" data-label="Source &amp; Setup Guide" />
+              <span class="custom-check" aria-hidden="true"></span>
+              <span class="addon-title">Source &amp; Setup Guide</span>
+            </span>
+            <span class="addon-badge">+$30</span>
+          </label>
+        </div>
+      </div>
+
+      <section class="summary-card" aria-live="polite">
+        <div class="summary-row">
+          <span>Base Estimate</span>
+          <span id="subtotalText">$120.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Add-Ons</span>
+          <span id="addonsText">$0.00</span>
+        </div>
+        <div class="summary-row savings" id="discountRow" style="display: none;">
+          <span>Volume Discount (10% for 5+ units)</span>
+          <span id="discountText">-$0.00</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-total">
+          <span class="total-label">Estimated Total</span>
+          <span class="total-value" id="totalText">$120.00</span>
+        </div>
+      </section>
+
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary" id="copyBtn">
+          <span>Copy Quote</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="resetBtn">
+          <span>Reset</span>
+        </button>
+      </div>
+      <div class="status-banner" id="statusMsg"></div>
+    </div>
+  </main>
+
+  <script>
+    const tierCards = document.querySelectorAll(".tier-card");
+    const unitsRange = document.getElementById("unitsRange");
+    const unitsDisplay = document.getElementById("unitsDisplay");
+    const addonChecks = document.querySelectorAll(".addon-check");
+
+    const subtotalText = document.getElementById("subtotalText");
+    const addonsText = document.getElementById("addonsText");
+    const discountRow = document.getElementById("discountRow");
+    const discountText = document.getElementById("discountText");
+    const totalText = document.getElementById("totalText");
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    let selectedRate = 40;
+    let selectedTierName = "Basic";
+
+    function formatMoney(amount) {
+      return "$" + amount.toFixed(2);
+    }
+
+    function syncAddonCardStates() {
+      addonChecks.forEach((box) => {
+        const card = box.closest(".addon-card");
+        if (card) {
+          card.classList.toggle("checked", box.checked);
+        }
+      });
+    }
+
+    function calculateQuote() {
+      syncAddonCardStates();
+
+      const units = Number(unitsRange.value);
+      unitsDisplay.textContent = units === 1 ? "1 unit" : units + " units";
+
+      const baseAmount = selectedRate * units;
+
+      let addonsTotal = 0;
+      const activeAddons = [];
+      addonChecks.forEach((box) => {
+        if (box.checked) {
+          const cost = Number(box.dataset.cost);
+          addonsTotal += cost;
+          activeAddons.push(box.dataset.label);
+        }
+      });
+
+      const discountAmount = units >= 5 ? (baseAmount + addonsTotal) * 0.1 : 0;
+      const finalTotal = Math.max(0, baseAmount + addonsTotal - discountAmount);
+
+      subtotalText.textContent = formatMoney(baseAmount);
+      addonsText.textContent = formatMoney(addonsTotal);
+
+      if (discountAmount > 0) {
+        discountRow.style.display = "flex";
+        discountText.textContent = "-" + formatMoney(discountAmount);
+      } else {
+        discountRow.style.display = "none";
+      }
+
+      totalText.textContent = formatMoney(finalTotal);
+
+      return {
+        tier: selectedTierName,
+        units,
+        addons: activeAddons,
+        discountAmount,
+        finalTotal
+      };
+    }
+
+    tierCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        tierCards.forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        selectedRate = Number(card.dataset.rate);
+        selectedTierName = card.dataset.name;
+        calculateQuote();
+      });
+    });
+
+    unitsRange.addEventListener("input", calculateQuote);
+    addonChecks.forEach((box) => box.addEventListener("change", calculateQuote));
+
+    copyBtn.addEventListener("click", async () => {
+      const quote = calculateQuote();
+      const addonSummary = quote.addons.length ? quote.addons.join(", ") : "None";
+      const summaryText =
+        "Service Quote Summary\n" +
+        "Tier: " + quote.tier + "\n" +
+        "Units: " + quote.units + "\n" +
+        "Add-Ons: " + addonSummary + "\n" +
+        "Estimated Total: " + formatMoney(quote.finalTotal);
+
+      try {
+        await navigator.clipboard.writeText(summaryText);
+        statusMsg.textContent = "Quote copied to clipboard.";
+      } catch (err) {
+        statusMsg.textContent = "Could not copy automatically—select and copy manually.";
+      }
+      setTimeout(() => {
+        statusMsg.textContent = "";
+      }, 2500);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      tierCards.forEach((c, idx) => {
+        c.classList.toggle("active", idx === 0);
+      });
+      selectedRate = 40;
+      selectedTierName = "Basic";
+      unitsRange.value = 3;
+      addonChecks.forEach((box) => {
+        box.checked = false;
+      });
+      statusMsg.textContent = "";
+      calculateQuote();
+    });
+
+    calculateQuote();
+  </script>
+</body>
+</html>
